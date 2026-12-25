@@ -1,0 +1,224 @@
+{
+ "built": "2026-12-25T06:15:16.868Z",
+ "missing": [],
+ "video": false,
+ "score": true,
+ "scoreSrc": "audio/mix.wav",
+ "files": [
+  {
+   "path": "engine/core.js",
+   "sha1": "8174d9fe96ee8d36a93419959f74f2613d2693d2",
+   "bytes": 13101
+  },
+  {
+   "path": "engine/lib.js",
+   "sha1": "16a7f7fe8e07b0d77706989b26175a6424bc0583",
+   "bytes": 17698
+  },
+  {
+   "path": "vendor/three/three.module.js",
+   "sha1": "5c54545081bec64a5f5771196bf49e7a1e86ee93",
+   "bytes": 675006
+  },
+  {
+   "path": "vendor/three/three.core.js",
+   "sha1": "3cdffe2375cee659540dfd2b23bf689fe18fa421",
+   "bytes": 1500994
+  },
+  {
+   "path": "vendor/three/addons/loaders/TTFLoader.js",
+   "sha1": "9021f01caf4ff286cad62328cd0bfd4190e7b1b0",
+   "bytes": 5650
+  },
+  {
+   "path": "vendor/opentype.module.js",
+   "sha1": "0f4abe18fc4867d87b370ded18b62ad6ee739896",
+   "bytes": 464140
+  },
+  {
+   "path": "vendor/three/addons/loaders/FontLoader.js",
+   "sha1": "6035911ad930d913b0bccebbf8b76d7f5c75569a",
+   "bytes": 5364
+  },
+  {
+   "path": "vendor/three/addons/geometries/TextGeometry.js",
+   "sha1": "354fcb9c24b0cf83ecbe663992feede5ff47611c",
+   "bytes": 3426
+  },
+  {
+   "path": "vendor/three/addons/geometries/RoundedBoxGeometry.js",
+   "sha1": "57e49d98d6c093c29c03113183febd8014fc6b5a",
+   "bytes": 6470
+  },
+  {
+   "path": "vendor/three/addons/math/SimplexNoise.js",
+   "sha1": "99e6a6d071715bca49ad372b077facde1c75ab8e",
+   "bytes": 15148
+  },
+  {
+   "path": "vendor/three/addons/utils/BufferGeometryUtils.js",
+   "sha1": "786b7ffc6c5e42067c244b7385762b5f0062f4d4",
+   "bytes": 41512
+  },
+  {
+   "path": "vendor/three/addons/postprocessing/Pass.js",
+   "sha1": "98dcd8ac498631b655445731c9d0e82a5daba87e",
+   "bytes": 4218
+  },
+  {
+   "path": "assets/Anton-Regular.ttf",
+   "sha1": "052032168cd9f8ec4a5a514b3a887fb514d82907",
+   "bytes": 170812
+  },
+  {
+   "path": "assets/Oswald.ttf",
+   "sha1": "915239d305bb1c5505590264a619e97f8b1918a7",
+   "bytes": 172088
+  },
+  {
+   "path": "shots/s01.js",
+   "sha1": "c0d2a6003277e2f300c24eaf1a040f2774ad3bc2",
+   "bytes": 43395
+  },
+  {
+   "path": "shots/s02.js",
+   "sha1": "d211a5c9d4748d58fdd7baa05a4226e6f4d02373",
+   "bytes": 18953
+  },
+  {
+   "path": "vendor/three/addons/loaders/GLTFLoader.js",
+   "sha1": "6db35b43d083b41059ce35df9e7b9b27e491f68c",
+   "bytes": 119952
+  },
+  {
+   "path": "vendor/three/addons/utils/SkeletonUtils.js",
+   "sha1": "a4c7861cc81c0762bc7bee02c34de973336b6dde",
+   "bytes": 11535
+  },
+  {
+   "path": "shots/s02_board.js",
+   "sha1": "7951c3932885972ed6ecc477be95cac8033acc05",
+   "bytes": 9711
+  },
+  {
+   "path": "assets/s02.glb",
+   "sha1": "7ccebc9d0f99e73fae9fd26eeb6a663510c0442c",
+   "bytes": 201160
+  },
+  {
+   "path": "shots/s03.js",
+   "sha1": "2b148d16aa007bfcd9beeeda3799a410df3358cf",
+   "bytes": 49585
+  },
+  {
+   "path": "shots/s03_kit.js",
+   "sha1": "2176ede352a40c81dd692cf7bc9fd74300c39afb",
+   "bytes": 17242
+  },
+  {
+   "path": "assets/s03.glb",
+   "sha1": "7ccebc9d0f99e73fae9fd26eeb6a663510c0442c",
+   "bytes": 201160
+  },
+  {
+   "path": "shots/s04.js",
+   "sha1": "5f0019f76de8c15df722498db5295933f6f008cf",
+   "bytes": 46871
+  },
+  {
+   "path": "shots/s05.js",
+   "sha1": "ea2f32897d5efdaeffb64e248b214b1d9a61c1bc",
+   "bytes": 52381
+  },
+  {
+   "path": "shots/s05_kit.js",
+   "sha1": "23020d42a311781fb103fb5c73bfb4cba5b5f2c2",
+   "bytes": 20293
+  },
+  {
+   "path": "shots/s06.js",
+   "sha1": "532bf89d3df738d52529c2f630be30adf09ce6ba",
+   "bytes": 38379
+  },
+  {
+   "path": "assets/s06.glb",
+   "sha1": "3bdb452b6246998271d576767514ff1f8f269bb8",
+   "bytes": 1613824
+  },
+  {
+   "path": "shots/s07.js",
+   "sha1": "60ca0e30bce8f8a0f95bb7a27db9d4c067b86de2",
+   "bytes": 55526
+  },
+  {
+   "path": "shots/s08.js",
+   "sha1": "a00180cc96887d6df6aea4af550b954a17a91447",
+   "bytes": 23792
+  },
+  {
+   "path": "shots/s08_mat.js",
+   "sha1": "0c6dd5128c9e1cb2fb81cf0223ad610b4a47f0bf",
+   "bytes": 16730
+  },
+  {
+   "path": "shots/s08_fx.js",
+   "sha1": "704f988d5044a442f5d96921ec663b8eb6171c76",
+   "bytes": 9390
+  },
+  {
+   "path": "shots/s08_kit.js",
+   "sha1": "f1ffae8e8c494602c1684972102531b35582c02f",
+   "bytes": 29051
+  },
+  {
+   "path": "shots/s09.js",
+   "sha1": "f1f35887d9ad24d5f4ab8f414fe52ce139f9b7cb",
+   "bytes": 9650
+  },
+  {
+   "path": "shots/s09_kit.js",
+   "sha1": "93c24f8a122ea6113170e614e17b90878474309f",
+   "bytes": 22723
+  },
+  {
+   "path": "shots/s10.js",
+   "sha1": "587e558db0119d71a87c4be239865cdce7d5ec4e",
+   "bytes": 29634
+  },
+  {
+   "path": "assets/s10.glb",
+   "sha1": "5a03b79262d7759060f1d23232948b212130b523",
+   "bytes": 2747068
+  },
+  {
+   "path": "shots/s11.js",
+   "sha1": "9cdc093f0ac995ca344993669d8ee5d31ccf4561",
+   "bytes": 38002
+  },
+  {
+   "path": "shots/s11_num.js",
+   "sha1": "892a45ffe9b86d950b13aa07891dda55ce390fdd",
+   "bytes": 8074
+  },
+  {
+   "path": "shots/s11_city.js",
+   "sha1": "1b3de4c18ce875a67a329c0c46f8943264de0f08",
+   "bytes": 14294
+  },
+  {
+   "path": "shots/s12.js",
+   "sha1": "7bd9b90f0dfb1ca2786688da809364e04950ef0c",
+   "bytes": 22060
+  },
+  {
+   "path": "shots/s12_kit.js",
+   "sha1": "7b897b471c3efadabc76d57c1bbcb54b64b5bf4c",
+   "bytes": 26528
+  },
+  {
+   "path": "assets/s12.bin",
+   "sha1": "0786315e923700d38c0fa87634cfcbdcf685c46c",
+   "bytes": 14904200
+  }
+ ]
+}

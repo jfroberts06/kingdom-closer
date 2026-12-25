@@ -1,0 +1,10 @@
+node_modules/
+out/
+__pycache__/
+# regenerated: audio by score.py + mix.py, web copies by web/sync.cjs
+audio/*.wav
+web/assets/
+web/audio/
+web/engine/
+web/shots/
+web/vendor/

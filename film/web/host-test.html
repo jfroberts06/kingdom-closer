@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Minimal page for host.js alone: no styling to speak of, every API call on a key or a button. The real interface is index.html. -->
+<html lang="en"><head><meta charset="utf-8"><title>host test</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{
+ "three":"./vendor/three/three.module.js",
+ "three/addons/":"./vendor/three/addons/",
+ "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/+esm":"./vendor/opentype.module.js"}}</script>
+<style>
+ *{box-sizing:border-box} body{margin:0;background:#000;color:#f5f5f4;font:12px/1.4 ui-monospace,monospace;overflow:hidden}
+ #stage{position:relative;height:100dvh} #picture,#captions{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none} #captions{pointer-events:none}
+ body.tall #picture{height:125vw;max-height:calc(100dvh - 124px)} body.tall #captions{top:auto;bottom:0;height:124px}
+ #bar{position:absolute;left:0;right:0;bottom:0;padding:6px;display:flex;gap:6px;flex-wrap:wrap;background:#000a} button{font:inherit;color:inherit;background:none;border:1px solid #c9a227;padding:3px 8px}
+ #log{position:absolute;left:8px;top:8px;white-space:pre;pointer-events:none;text-shadow:0 0 3px #000} body.bare #bar,body.bare #log{display:none}
+</style></head>
+<body><div id="stage"><div id="picture"></div><canvas id="captions"></canvas><div id="log"></div>
+<div id="bar"><button data-a="begin">begin</button><button data-a="toggle">hold / continue</button><button data-a="filmAngle">film angle</button><button data-a="prev">prev</button><button data-a="next">next</button><button data-a="mute">mute</button><button data-a="lose">lose context</button><input id="rail" type="range" min="0" max="55.95" step=".01" value="0" style="flex:1"></div></div>
+<script type="module">
+import { createHost } from './host.js';
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id), tall = innerWidth < innerHeight; document.body.classList.toggle('tall', tall); document.body.classList.toggle('bare', q.has('bare'));
+const events = window.events = []; window.errors = []; addEventListener('error', e => errors.push(String(e.error?.stack || e.message))); addEventListener('unhandledrejection', e => errors.push(String(e.reason?.stack || e.reason)));
+const host = window.host = await createHost({ picture: $('picture'), captions: $('captions'), reducedMotion: q.has('reduced') || matchMedia('(prefers-reduced-motion: reduce)').matches, params: q }), st = host.state;
+if (tall) host.setCaptions({ mode: 'band' });
+let frames = 0, note = ''; for (const k of ['progress', 'mode', 'chapter', 'view', 'still', 'caption', 'buffering', 'ended', 'quality']) host.on(k, e => { events.push([k, e, +performance.now().toFixed()]); if (k !== 'progress') note = `${k} ${JSON.stringify(e)}`; show(); });
+host.on('frame', () => { frames++; if (!st.scrubbing) $('rail').value = st.time; if (frames % 6 === 0) show(); });
+let t0 = performance.now(), f0 = 0, fps = 0; setInterval(() => { const t = performance.now(); fps = (frames - f0) * 1000 / (t - t0); f0 = frames; t0 = t; }, 1000);
+function show() { const c = host.chapters[st.chapter], v = st.view; $('log').textContent = `${host.caps.backend}  ${st.mode}${st.reason ? ' ' + st.reason : ''}${st.ended ? ' ended' : ''}${st.buffering ? ' buffering' : ''}  ${(st.progress * 100).toFixed()}%\n${c.num} ${c.name} (${c.status})  ${st.time.toFixed(3)} s\nyaw ${v.yaw.toFixed(1)} pitch ${v.pitch.toFixed(1)} dolly ${v.dolly.toFixed(2)}${v.active ? ' active' : ''}\nlevel ${st.quality}  ${fps.toFixed(1)} fps\n${note}`; }
+const act = { begin: () => host.begin(), toggle: () => host.toggle('key'), filmAngle: () => host.filmAngle(), prev: () => host.goTo(Math.max(0, st.chapter - 1)), next: () => host.goTo(Math.min(11, st.chapter + 1)), mute: () => host.setMuted(!st.muted), lose: () => $('picture').querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext() };
+$('bar').addEventListener('click', e => { act[e.target.dataset.a]?.(); e.target.blur(); });
+$('rail').addEventListener('pointerdown', () => host.scrubStart()); $('rail').addEventListener('input', e => host.scrubTo(+e.target.value)); $('rail').addEventListener('change', e => { host.scrubEnd(); e.target.blur(); });
+const p = $('picture'); let down = null; p.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, moved: false }; p.setPointerCapture(e.pointerId); });
+p.addEventListener('pointermove', e => { if (!down) return host.pointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.moved && Math.hypot(dx, dy) < 6) return; down.moved = true; down.x = e.clientX; down.y = e.clientY; if (st.mode === 'playing') host.hold('drag'); host.look(dx / p.clientWidth, dy / p.clientHeight); });
+p.addEventListener('pointerup', () => { if (down?.moved) host.lookEnd(); else host.toggle('tap'); down = null; }); p.addEventListener('wheel', e => { e.preventDefault(); host.dolly(Math.exp(e.deltaY * .0012)); }, { passive: false });
+const keys = {}, steer = () => host.steer((keys.ArrowRight | 0) - (keys.ArrowLeft | 0), (keys.ArrowUp | 0) - (keys.ArrowDown | 0));
+addEventListener('keydown', e => { if (e.repeat) return; if (e.key.startsWith('Arrow')) { keys[e.key] = 1; steer(); } if (e.key === ' ') st.mode === 'ready' ? host.begin() : host.toggle('key'); if (e.key === ',') host.step(-1); if (e.key === '.') host.step(1); if (/^[1-9]$/.test(e.key)) host.goTo(+e.key - 1); }); addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) { keys[e.key] = 0; steer(); } });
+host.load(); show(); window.loaded = true;
+</script></body></html>

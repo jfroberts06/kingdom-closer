@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KINGDOM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stop building for the scoreboard. Start building for the Kingdom. A 56-second film you can hold still and step inside.">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="color-scheme" content="dark">
+<!-- Where TAKE THE NEXT STEP goes. Empty hides the button. -->
+<meta name="kc:next" content="">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230a0a0c' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23c9a227' d='M14.5 5h3v7H24v3h-6.5v12h-3V15H8v-3h6.5z'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/Oswald.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{
+ "three":"./vendor/three/three.module.js",
+ "three/addons/":"./vendor/three/addons/",
+ "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/+esm":"./vendor/opentype.module.js"}}</script>
+<script type="module" src="ui.js"></script>
+</head>
+<body data-mode="loading" data-hud="off">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="M5.5 3.5v13L16 10z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-hold" viewBox="0 0 20 20"><path d="M6.5 3.5v13M13.5 3.5v13"/></symbol>
+    <symbol id="i-angle" viewBox="0 0 20 20"><path d="M7 4 3.5 7.5 7 11M3.5 7.5h8.25a4.5 4.5 0 0 1 0 9H7"/></symbol>
+    <symbol id="i-chapters" viewBox="0 0 20 20"><path d="M3 4h5.5v4.5H3zM11.5 4H17v4.5h-5.5zM3 11.5h5.5V16H3zM11.5 11.5H17V16h-5.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 20 20"><path d="M2.5 7.75v4.5h3l4 3.5V4.25l-4 3.5zM12.5 7.4a4 4 0 0 1 0 5.2M14.9 5a7.5 7.5 0 0 1 0 10"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 20 20"><path d="M2.5 7.75v4.5h3l4 3.5V4.25l-4 3.5zM12.75 7.75l4.5 4.5M17.25 7.75l-4.5 4.5"/></symbol>
+    <symbol id="i-full" viewBox="0 0 20 20"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/></symbol>
+    <symbol id="i-unfull" viewBox="0 0 20 20"><path d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m4 4 12 12M16 4 4 16"/></symbol>
+  </defs>
+</svg>
+
+<main id="stage">
+  <div id="picture" tabindex="0" role="button" aria-label="Film. Press Space to hold it and look around." inert></div>
+  <canvas id="captions" aria-hidden="true"></canvas>
+
+  <div id="slate" hidden><span class="num"></span><span class="name"></span></div>
+  <p id="step" aria-hidden="true"></p>
+  <div id="buffer" aria-hidden="true"><i></i></div>
+
+  <section id="end" aria-label="The end" inert>
+    <a id="next" class="solid" href="#" hidden>Take the next step</a>
+    <button id="again" class="text" type="button">Watch again</button>
+    <button id="end-chapters" class="text" type="button">Chapters</button>
+  </section>
+
+  <section id="hud" aria-label="Film controls" inert>
+    <h2 id="title"><span class="num"></span><span class="name"></span></h2>
+    <p id="hint"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 3.5c8 6.5 22 6.5 30 0M2 8V3.5h4.5M32 8V3.5h-4.5"/></svg><span></span></p>
+    <button id="toggle" type="button"><svg aria-hidden="true"><use href="#i-hold"/></svg><span>Hold</span></button>
+    <p id="clock"><span class="now">0:<b>0</b><b>0</b></span><span class="all"> / 0:<b>5</b><b>6</b></span></p>
+    <div id="rail" role="slider" tabindex="0" aria-label="Film position" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="56" aria-valuenow="0">
+      <div id="segs" aria-hidden="true"></div>
+      <i id="head" aria-hidden="true"></i>
+      <div id="preview" aria-hidden="true"><canvas width="400" height="224"></canvas><p><span class="num"></span><span class="name"></span></p></div>
+    </div>
+    <div id="tools">
+      <button id="film-angle" type="button" aria-label="Film angle"><svg aria-hidden="true"><use href="#i-angle"/></svg><span>Film angle</span></button>
+      <button id="chapters" type="button" aria-label="Chapters" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-chapters"/></svg><span>Chapters</span></button>
+      <button id="sound" class="icon" type="button" aria-label="Sound" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+      <button id="full" class="icon" type="button" aria-label="Fullscreen" hidden><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+    </div>
+  </section>
+
+  <section id="poster" aria-label="Kingdom">
+    <div id="mark">
+      <h1 aria-label="Kingdom"><span aria-hidden="true">KINGDOM</span><i aria-hidden="true"><b>KINGDOM</b></i></h1>
+      <div id="line" aria-hidden="true"><i></i><s><u></u></s></div>
+      <div id="call">
+        <button id="begin" type="button" disabled>Begin</button>
+        <p id="note">56 seconds. Sound on.</p>
+      </div>
+      <div id="fail" hidden>
+        <p id="message" role="alert"></p>
+        <button id="reload" type="button" hidden>Reload</button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="sheet" aria-label="Chapters">
+    <div class="inner">
+      <header><h2>Chapters</h2><button id="sheet-close" class="icon" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+      <ol></ol>
+    </div>
+  </dialog>
+
+  <p id="live" class="sr" aria-live="polite"></p>
+</main>
+
+<noscript><p id="nojs">This film needs JavaScript.</p></noscript>
+<script nomodule>document.body.setAttribute('data-mode','failed');document.getElementById('fail').hidden=false;document.getElementById('message').textContent='This film needs a newer browser.';</script>
+</body>
+</html>
