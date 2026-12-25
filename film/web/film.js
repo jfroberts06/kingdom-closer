@@ -1,4 +1,4 @@
-export const DURATION = 56, FPS = 24, SCORE = 'audio/score.flac', VIDEO = 'film.mp4', END_HOLD = 54.4;
+export const DURATION = 56, FPS = 24, SCORE = 'audio/score.wav', VIDEO = 'film.mp4', END_HOLD = 54.4;
 const S = (id, name, start, dur, hits, still, subject, yaw, pitch, dolly, o = {}) => ({ id, name, start, dur, hits, still, subject, yaw, pitch, dolly, frame: 'fit', keep: .7, minY: .3, pull: 1, look: false, motes: true, ...o });
 export const FILM = [
   S('s01', 'THE EMBER',       0,  4, [2],                               2.6,  [0, 1.2, 0],    [-30, 30],         [-4, 38],        [.6, 1],     { pull: .6 }),

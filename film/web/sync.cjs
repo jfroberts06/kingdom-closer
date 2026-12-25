@@ -33,12 +33,12 @@ for (const f of old.files || []) if (!files.has(f.path) && /^(engine|shots|asset
 const newer = (a, b) => !fs.existsSync(b) || fs.statSync(a).mtimeMs > fs.statSync(b).mtimeMs, ff = (args, to) => { const tmp = to.replace(/(\.\w+)$/, '.part$1'); execFileSync('ffmpeg', ['-v', 'error', '-y', ...args, tmp]); fs.renameSync(tmp, to); };
 fs.mkdirSync(path.join(OUT, 'audio'), { recursive: true });
 const wav = ['mix.wav', 'score.wav']   // the final mix (score plus effects) when there is one
-  .map(f => path.join(ROOT, 'audio', f)).find(fs.existsSync), flac = path.join(OUT, 'audio/score.flac');
-if (wav && newer(wav, flac)) try { ff(['-i', wav, '-t', '56', '-sample_fmt', 's16', '-ar', '44100', '-compression_level', '12'], flac); } catch (e) { warn.push('score: ' + e.message); }
+  .map(f => path.join(ROOT, 'audio', f)).find(fs.existsSync), flac = path.join(OUT, 'audio/score.wav');
+if (wav && newer(wav, flac)) try { ff(['-i', wav, '-t', '56', '-c:a', 'pcm_s16le', '-ar', '44100'], flac); } catch (e) { warn.push('score: ' + e.message); }
 const film = process.argv[2] || (fs.existsSync(path.join(ROOT, 'out')) ? fs.readdirSync(path.join(ROOT, 'out')).filter(f => /^kingdom.*\.mp4$/.test(f)).map(f => path.join(ROOT, 'out', f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0] : null), mp4 = path.join(OUT, 'film.mp4');
-if (film && (process.argv[2] || newer(film, mp4))) try { ff(['-i', film, '-vf', 'scale=1280:720', '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '21', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'], mp4); } catch (e) { warn.push('film: ' + e.message); }
+if (film && (process.argv[2] || newer(film, mp4))) try { ff(['-i', film, '-vf', 'scale=1280:720', '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '23', '-maxrate', '3M', '-bufsize', '6M', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'], mp4); } catch (e) { warn.push('film: ' + e.message); }
 
 const has = f => fs.existsSync(path.join(OUT, f)), bytes = [...files.values()].reduce((s, f) => s + f.buf.length, 0);
-fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ built: new Date().toISOString(), missing, video: has('film.mp4'), score: has('audio/score.flac'), scoreSrc: wav ? path.relative(ROOT, wav) : null, files: [...files].map(([p, f]) => ({ path: p, sha1: sha(f.buf), bytes: f.buf.length })) }, null, 1));
+fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ built: new Date().toISOString(), missing, video: has('film.mp4'), score: has('audio/score.wav'), scoreSrc: wav ? path.relative(ROOT, wav) : null, files: [...files].map(([p, f]) => ({ path: p, sha1: sha(f.buf), bytes: f.buf.length })) }, null, 1));
 for (const w of warn) console.log('WARNING ' + w); for (const id of missing) console.log(`WARNING shot ${id} is missing: it will be a slate`);
-console.log(`synced ${files.size} files (${(bytes / 1e6).toFixed(1)} MB, ${wrote} changed) | score ${has('audio/score.flac') ? (fs.statSync(flac).size / 1e6).toFixed(1) + ' MB' : 'none'} | video ${has('film.mp4') ? 'yes' : 'none'}`);
+console.log(`synced ${files.size} files (${(bytes / 1e6).toFixed(1)} MB, ${wrote} changed) | score ${has('audio/score.wav') ? (fs.statSync(flac).size / 1e6).toFixed(1) + ' MB' : 'none'} | video ${has('film.mp4') ? 'yes' : 'none'}`);
