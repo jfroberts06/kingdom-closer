@@ -6,6 +6,7 @@ export const captions = [{ text: 'JONATHAN ROBERTS  |  KINGDOM CLOSER', at: 1.8,
 
 const HIT = 1, HANG = 2.6, F0 = .80; // the title hangs HANG above the floor, lets go at F0, lands on the hit
 const LAY = { build: { s: 1.42, x: 0, y: 2.62 }, kingdom: { s: 2.35, x: -4.04, y: .03 }, business: { s: 1.8, x: 4.9, y: .03 } };
+const LAYV = { build: { s: 1.56, x: 0, y: 5.2 }, kingdom: { s: 2.45, x: 0, y: 2.5 }, business: { s: 2.2, x: 0, y: .03 } }; // 9:16: three stacked lines
 const LAND = 'mix(.50,.94,r1.x)';
 
 // ---- gold: polished rims, chiselled faces (distance field), a travelling softbox for the sweep, forge heat, light from the broken floor ----
@@ -43,14 +44,14 @@ function goldMat(u, shard, mir) { // mir: the reflection under the marble, same 
         #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 's12gold' + (shard ? 1 : 0) + (mir ? 1 : 0); return m; }
 
-function titleGeos(data) { const out = { solid: [], frac: [], seam: [] }, r = rng(12); const A = (a, n) => new THREE.BufferAttribute(a, n); const place = (p, L) => { const q = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { q[i] = p[i] * L.s + L.x; q[i + 1] = p[i + 1] * L.s + L.y; q[i + 2] = p[i + 2] * L.s; } return q; };
+function titleGeos(data, LAY) { const out = { solid: [], frac: [], seam: [] }, r = rng(12); const A = (a, n) => new THREE.BufferAttribute(a, n); const place = (p, L) => { const q = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { q[i] = p[i] * L.s + L.x; q[i + 1] = p[i + 1] * L.s + L.y; q[i + 2] = p[i + 2] * L.s; } return q; };
   for (const id in LAY) { const w = data[id], L = LAY[id]; const base = d => { const g = new THREE.BufferGeometry(), uv = new Float32Array(d.p.length / 3 * 2); for (let i = 0; i < uv.length / 2; i++) { const q = w.atlas(d.p[i * 3], d.p[i * 3 + 1]); uv[i * 2] = q[0]; uv[i * 2 + 1] = q[1]; } g.setAttribute('position', A(place(d.p, L), 3)); g.setAttribute('normal', A(d.n, 3)); g.setAttribute('rim', A(d.m, 1)); g.setAttribute('uv', A(uv, 2)); g.setIndex(A(d.i, 1)); return g; };
     out.solid.push(base(w.solid)); const f = base(w.frac), n = w.frac.s.length, R = Array.from({ length: w.shards }, () => Array.from({ length: 8 }, r)), r1 = new Float32Array(n * 4), r2 = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const q = R[w.frac.s[i]]; for (let k = 0; k < 4; k++) { r1[i * 4 + k] = q[k]; r2[i * 4 + k] = q[k + 4]; } }
     f.setAttribute('cut', A(w.frac.c, 1)); f.setAttribute('cen', A(place(w.frac.g, L), 3)); f.setAttribute('r1', A(r1, 4)); f.setAttribute('r2', A(r2, 4)); out.frac.push(f);
     const e = new THREE.BufferGeometry(), S = new Float32Array(w.seam.s.length / 2 * 4); for (let i = 0; i < S.length / 4; i++) { const q = R[Math.round(w.seam.s[i * 2 + 1]) - 1]; S[i * 4] = w.seam.s[i * 2]; S[i * 4 + 1] = q[2]; S[i * 4 + 2] = lerp(.50, .94, q[0]); } e.setAttribute('position', A(place(w.seam.p, L), 3)); e.setAttribute('normal', A(w.seam.n, 3)); e.setAttribute('d', A(w.seam.d, 3)); e.setAttribute('s', A(S, 4)); e.setIndex(A(w.seam.i, 1)); out.seam.push(e); }
   return out; }
 
-export async function create({ env }) {
+export async function create({ env, W = 16, H = 9 }) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#050506'); scene.environment = env('studio'); scene.environmentIntensity = 1.15;
   const camera = new THREE.PerspectiveCamera(38, 16 / 9, .3, 460), FN = finial(), SUN = new THREE.Vector3(FN.x * 1.13, FN.y * 1.13 - 21, -190);
   const back = { uGlow: { value: .3 }, uLit: { value: 0 }, uT: { value: 0 }, uFront: { value: 0 }, uSun: { value: SUN }, uN: { value: tex.noise() } }; scene.add(skyMesh(back));
@@ -60,7 +61,7 @@ export async function create({ env }) {
   // windows that would sit against BUILD YOUR or shine through the gaps between letters stay dark, whichever side the camera is on
   const quiet = (p, w) => [-2.4, -.6, 1.2].some(cx => { const k = 19 / (19 - p.z), x = cx + (p.x - cx) * k, y = 1.8 + (p.y - 1.8) * k, h = w * k; return (Math.abs(x) < 4.25 + h && y - h * 1.6 < 4.18) || (Math.abs(x) < 8.9 && y - h * 1.6 < 2.5); });
   const cg = citadelGeo(quiet), cm = citadelMat(back); both(() => { const c = new THREE.Mesh(cg, cm); c.matrixAutoUpdate = false; c.matrix.copy(cg.userData.m); return c; });
-  const data = await loadTitle(), sd = sdfAtlas(data), G = titleGeos(data), U = [goldU(), goldU()], movers = [], solids = [], fracs = [], seams = []; for (const k in U[1]) if (k !== 'uMir') U[1][k] = U[0][k]; U[1].uMir = { value: 1 }; for (const u of U) Object.assign(u, fx, { uN: { value: tex.noise() }, uSd: { value: sd } });
+  const data = await loadTitle(), sd = sdfAtlas(data), G = titleGeos(data, H > W * 1.5 ? LAYV : LAY), U = [goldU(), goldU()], movers = [], solids = [], fracs = [], seams = []; for (const k in U[1]) if (k !== 'uMir') U[1][k] = U[0][k]; U[1].uMir = { value: 1 }; for (const u of U) Object.assign(u, fx, { uN: { value: tex.noise() }, uSd: { value: sd } });
   const seamU = { uT: U[0].uT, uH: { value: 0 }, uW: { value: 1 }, uDrop: U[0].uDrop }, seamMat = mir => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { ...seamU, uMir: { value: mir } },
     vertexShader: `attribute vec3 d; attribute vec4 s; uniform float uW,uT,uH,uMir,uDrop; varying vec2 v; void main(){ float a=uT-s.z; float weld=step(0.,a)*exp(-max(a,0.)*13.)*1.15; float hit=max(0.,uH*(1.25+.6*s.y)-s.y*.30)*mix(1.,.25,smoothstep(0.,2.4,position.y)); float h=min(1.5,weld+hit);
       vec4 mv=modelViewMatrix*vec4(position+d*s.x*uW,1.); h*=smoothstep(.04,.30,abs(dot(normalize(normalMatrix*normal),normalize(mv.xyz)))); v=vec2(s.x,h*mix(1.,.45*exp(-position.y*1.1-uDrop*.42),uMir)); gl_Position=projectionMatrix*mv; }`,

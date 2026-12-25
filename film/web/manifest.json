@@ -1,14 +1,14 @@
 {
- "built": "2026-12-25T06:15:16.868Z",
+ "built": "2026-12-25T07:09:40.789Z",
  "missing": [],
- "video": false,
+ "video": true,
  "score": true,
  "scoreSrc": "audio/mix.wav",
  "files": [
   {
    "path": "engine/core.js",
-   "sha1": "8174d9fe96ee8d36a93419959f74f2613d2693d2",
-   "bytes": 13101
+   "sha1": "2f9830c58dc2975f3cf7f78d905d0c548b8b333d",
+   "bytes": 14284
   },
   {
    "path": "engine/lib.js",
@@ -59,6 +59,11 @@
    "path": "vendor/three/addons/utils/BufferGeometryUtils.js",
    "sha1": "786b7ffc6c5e42067c244b7385762b5f0062f4d4",
    "bytes": 41512
+  },
+  {
+   "path": "engine/vertical.js",
+   "sha1": "8124b4f189a4208e79f56fe3168544a218c1bb61",
+   "bytes": 2018
   },
   {
    "path": "vendor/three/addons/postprocessing/Pass.js",
@@ -172,8 +177,8 @@
   },
   {
    "path": "shots/s09.js",
-   "sha1": "f1f35887d9ad24d5f4ab8f414fe52ce139f9b7cb",
-   "bytes": 9650
+   "sha1": "19a19e92f4ac7e40aebadde24407fe6f226eab88",
+   "bytes": 9772
   },
   {
    "path": "shots/s09_kit.js",
@@ -192,23 +197,23 @@
   },
   {
    "path": "shots/s11.js",
-   "sha1": "9cdc093f0ac995ca344993669d8ee5d31ccf4561",
-   "bytes": 38002
+   "sha1": "15e144bba217f0dc783147ebb76c596ae5bf6739",
+   "bytes": 39387
   },
   {
    "path": "shots/s11_num.js",
-   "sha1": "892a45ffe9b86d950b13aa07891dda55ce390fdd",
-   "bytes": 8074
+   "sha1": "72c235891a20120c4f77a3a6a1daf9bfd45272c9",
+   "bytes": 8603
   },
   {
    "path": "shots/s11_city.js",
-   "sha1": "1b3de4c18ce875a67a329c0c46f8943264de0f08",
-   "bytes": 14294
+   "sha1": "becd0c5d2daca641a3313465fb58a37ff19e1625",
+   "bytes": 14291
   },
   {
    "path": "shots/s12.js",
-   "sha1": "7bd9b90f0dfb1ca2786688da809364e04950ef0c",
-   "bytes": 22060
+   "sha1": "b2b18f0e38127d45412d80b7b96dd3399c51f2fb",
+   "bytes": 22510
   },
   {
    "path": "shots/s12_kit.js",
@@ -217,7 +222,7 @@
   },
   {
    "path": "assets/s12.bin",
-   "sha1": "0786315e923700d38c0fa87634cfcbdcf685c46c",
+   "sha1": "a48b5d2d7ff50d2298d129b59a07a1a8d7e1dfee",
    "bytes": 14904200
   }
  ]

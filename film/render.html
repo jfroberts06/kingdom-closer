@@ -1,7 +1,7 @@
 <!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c></canvas>
 <script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/+esm":"./node_modules/opentype.js/dist/opentype.module.js","three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <script type="module">
-const q=new URLSearchParams(location.search),W=+q.get('w')||1920,H=Math.round(W*9/16);window.__v=q.get('v');
+const q=new URLSearchParams(location.search),W=+q.get('w')||1920,H=+q.get('h')||Math.round(W*9/16);window.__v=q.get('v');
 try{const {Engine,loadShot,boot}=await import('./engine/core.js');await boot();const c=document.getElementById('c');c.width=W;c.height=H;const e=new Engine(c,W,H,{samples:+(q.get('aa')??4)});const s=await loadShot(e,q.get('shot'));const gl=e.r.getContext(),px=new Uint8Array(4);
 window.dur=s.duration;window.draw=t=>{e.render(s,t);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return [e.r.info.render.calls,e.r.info.render.triangles]};window.shotFrame=(t,ql)=>{draw(t);return c.toDataURL('image/jpeg',ql||.96)};window.ready=1}catch(x){window.err=String(x&&x.stack||x);console.error(window.err)}
 </script>
