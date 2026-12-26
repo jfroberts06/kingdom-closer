@@ -9,7 +9,7 @@ Writes audio/mix.wav: 56.000 s, 48 kHz, 24-bit stereo, -14 LUFS integrated, true
 Film time = shot start + local time. Every hit below sits on its exact sample; whatever leads into a hit stops
 before it, and the big ones fall into a hole: see BREATH.
 Heard: fire in iron channels, a pile driver behind concrete, a cast-iron plate, massed boots (RANKS), torches,
-hammer and sword, banners in a slipstream, a ball chain, and three slams in three materials.
+hammer and sword, a flight between steel racks, a ball chain, and three slams in three materials.
 """
 import argparse
 import os
@@ -35,7 +35,7 @@ TARGET, CEIL = -14.0, -1.8       # LUFS, dBTP. The extra room is for the AAC enc
 HITS = [(2.0, 'ignite')] + [(4 + i * .5, f'wall pulse {i + 1}') for i in range(8)] + \
     [(8.0, 'crack 1'), (8.25, 'crack 2'), (8.5, 'crack 3'), (8.75, 'crack 4'), (9.0, 'WALL BREAKS'), (14.0, 'IRON PLATE')] + \
     [(16.5 + i * .5, f'rank {i + 1}') for i in range(9)] + \
-    [(21.0, 'EVERYONE'), (23.0, 'hammer 1'), (25.0, 'hammer 2'), (28.0, 'sword plants'), (30.0, 'march'), (35.0, 'sun breaks'), (41.0, 'glint'),
+    [(21.0, 'EVERYONE'), (23.0, 'hammer 1'), (25.0, 'hammer 2'), (28.0, 'sword plants'), (30.0, 'the den'), (35.0, 'sun breaks'), (41.0, 'glint'),
      (44.0, 'MIND'), (46.0, 'BODY'), (48.0, 'SPIRIT'), (51.0, 'THE NAME'), (52.5, 'light sweep')]
 
 SPARKLE = ('glint', 'light sweep')                     # judged above 2 kHz
@@ -371,16 +371,27 @@ def flame(d, bright=1., tail=.45):
     return np.stack([m + (x[0] - m) * w, m + (x[1] - m) * w]).astype(np.float32) * (np.clip(fl, .3, 2) * np.minimum(1, .10 + s / .07) * np.exp(-s / tail) ** .8 * np.clip((d - s) / .05, 0, 1)).astype(np.float32)
 
 
-def banner(t, side, fc=700, lvl=-22, r=.075):
-    """six metres of heavy cloth on a pole goes past the lens: air, then the cloth cracking in the slipstream"""
-    put(t - .5, flyby(1.0, .5, fc, r, .30, side), lvl, hall=.10, by='rms', bus='wind')
-    d = .42
-    x = air(d, lambda f, s: oct_(f, 620, .9) + .35 * oct_(f, 2400, .8), None, .4, 256)
-    n = x.shape[1]
-    s = tt(d)[:n]
-    ph = np.cumsum(24 + 9 * np.interp(s, np.linspace(0, d, 9), rng.standard_normal(9))) / SR
-    flap = np.clip(np.sin(2 * np.pi * ph), 0, 1) ** 3 * np.exp(-np.abs(s - .10) / .11) * np.clip((d - s) / .05, 0, 1)
-    put(t - .06, (x * flap).astype(np.float32), lvl + 7, room=.12, hall=.12, pan=side * .8, bus='wind', fat=1.4)
+def upright(t, side, k=0, lvl=-21, r=.05):
+    """a steel rack upright with a lit tube on it goes past the lens: a hard-edged slice of air, the steel humming as the
+    air tears off it (doppler down a fourth), the tube's buzz"""
+    put(t - .4, flyby(.8, .4, 980 * (1 + .12 * (k % 3)), r, .32, side, .7, .7, .75), lvl, room=.10, hall=.12, by='rms', bus='wind')
+    d = .7
+    s = tt(d)
+    x = (s - .3) / (r * 1.3)
+    k_ = 1 - .15 * x / np.sqrt(1 + x * x)
+    ph = 2 * np.pi * np.cumsum(k_) / SR
+    f0 = 165 * (1, 1.335, 1.122, 1.498)[k % 4]
+    hum = sum(a * np.sin(f0 * m * ph + p) for m, a, p in ((1, .5, 0), (2.76, .8, 1.1), (5.40, .7, 2.3), (8.93, .45, .4), (13.3, .22, 1.9)))
+    buzz = .10 * np.sign(np.sin(120 * ph)) * (.5 + .5 * np.sin(3400 * ph))
+    y = (hum + buzz) * (1 + x * x) ** -1.1 * np.clip(s / .05, 0, 1) * np.clip((d - s) / .1, 0, 1)
+    put(t - .3, y.astype(np.float32), lvl - 6, room=.08, hall=.25, pan=side * .75, by='rms', bus='wind')
+
+
+def crossbar(t, k=0, floor=False, lvl=-18):
+    """a loaded bar crosses the whole canyon and goes by an arm's length away: low pressure wave, plates ticking on the sleeve"""
+    put(t - .45, flyby(.95, .45, 300 if floor else 420, .055, .30, 0., .9, .9, .5), lvl, room=.10, hall=.15, by='rms', bus='wind')
+    for i, dt in enumerate((.035, .085, .155)):
+        put(t + dt, iron(410 * (1 + .09 * i + .05 * k), .8, 1.3, .10, 2.25), lvl - 8 - 4 * i, room=.12, hall=.25, pan=(-1) ** (i + k) * .5)
 
 
 # ---------------------------------------------------------------------------------------- THE SOUND OF THE FILM
@@ -556,20 +567,25 @@ def design():
     put(T + .02, spray('stone', 46, .20, 1.2, .5), -16, hall=.3, fat=1.6)
     put(T + .01, spray('grit', 260, .16, 1., .4), -15, room=.3, fat=1.8)
 
-    # ---- s08 THE MARCH 30-34 -----------------------------------------------------------
+    # ---- s08 THE LION'S DEN 30-34 ------------------------------------------------------
+    # a flight down an iron canyon: lit uprights pass on both sides on every beat, a loaded bar crosses at .5 1.5 2.5 3.5
     whip(30.0, .28, .20, 1200, -22, .6, hit=True)
     gust = np.interp(tt(4.0), np.linspace(0, 4.0, 26), 1 + .28 * rng.standard_normal(26)).clip(.4, 1.8)
     for lo, hi, w, lv, pk in ((170, 360, .8, -25, 1.), (1300, 3000, .85, -28.5, 1.5)):
         x = air(4.0, lambda f, t: oct_(f, lo + (hi - lo) * t / 4 + lo * .25 * np.sin(2 * np.pi * .7 * t + pk), w), env((0, .5), (.4, .7), (3.8, 1.05), (3.95, .6), (3.99, 0), pw=pk), 1.)
         put(30.0, x * gust[:x.shape[1]].astype(np.float32), lv, by='rms', bus='wind')
-    put(30.0, stomp(200, .006), -11, hall=.3, fat=2.6)
+    put(30.0, stomp(200, .006), -13, hall=.3, fat=2.6)
+    put(30.0, iron(82.4, 2.4, 1.1, .45), -17, hall=.3)
     put(30.0, sub(110, E1, 1.2, .05, 1.6), -13, bus='sub')
-    for i in range(15):                                                                            # banners, left and right, on the off-beats
-        t = 30.25 + i * .25
-        if i % 2 == 0 or i > 7:
-            banner(t, (-1) ** (i // 2 if i < 8 else i) * .92, U(520, 900), -22 + .10 * i + (0 if i % 2 == 0 else -2), U(.055, .075))
-    for t, sd in ((30.9, -.9), (31.65, .9), (32.4, -.9), (33.1, .9), (33.6, -.9)):                    # torches
-        put(t - .3, flyby(.6, .3, 1900, .04, .28, sd, .9, .3), -26, by='rms', bus='wind')
+    for i in range(1, 8):
+        t = 30 + i * .5
+        g = -21.5 + .25 * i
+        upright(t - .012, -.95, i, g)
+        upright(t + .012, .95, i + 2, g - .5)
+        if i % 2:
+            crossbar(t, i // 2, i == 3)
+    for i, (t, sd) in enumerate(((30.25, -.6), (30.75, .6), (31.25, .6), (31.75, -.6), (32.25, -.6), (32.75, .6), (33.25, .6), (33.75, -.6))):   # the back post of each rack
+        put(t - .3, flyby(.6, .3, 1500, .035, .28, sd, .8, .4, .7), -27, by='rms', bus='wind')
 
     # ---- s09 THE KING 34-38 ------------------------------------------------------------
     whip(34.0, .14, .50, 700, -26, hall=.3)
