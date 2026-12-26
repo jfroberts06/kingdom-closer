@@ -3,9 +3,9 @@
 // s11 changes stage slightly before each slam: same cut times as CUTS in shots/s11.js
 const beat = (...v) => t => v[t < 1.75 - 1e-4 ? 0 : t < 3.75 - 1e-4 ? 1 : 2];
 export const VERT = {
-  s01: { zoom: 1.5 }, s02: { zoom: 1.45, sy: .06, y: .8 }, s03: { zoom: 1.45, sy: .06 }, s04: { zoom: 1.75 }, s05: { zoom: 2 }, s06: { zoom: 1.6 }, s07: { zoom: 1.88, sy: .07, y: .775 }, s08: { zoom: 1.3 },
-  s09: { zoom: 1.5, y: .8 }, s10: { zoom: 2, sy: .06, at: [.735, .855] }, s11: { zoom: t => t < 3.75 - 1e-4 ? beat(1.95, 2.6)(t) : 3 + .75 * Math.exp(-Math.max(0, t - 4) * 3.2), sx: beat(0, -.05, 0), size: 84, y: .76 },
-  s12: { zoom: 1.6, y: .79, lines: ['JONATHAN ROBERTS', '*KINGDOM* *CLOSER*'] },
+  s01: { zoom: 1.86 }, s02: { zoom: 1.45, sy: -.05, y: .152, size: 50, lines: ['WE WERE TOLD THE TASK WAS'] }, s03: { zoom: 1.45, sy: -.05 }, s04: { zoom: 1.62, sy: .04, lines: ['YOU ARE', '*ONE* *DECISION* AWAY'] }, s05: { zoom: t => 1.6 + .22 * Math.min(1, t / 4) }, s06: { zoom: 1.6, size: 172, y: .81 }, s07: { zoom: 1.72, sy: .08, y: .795 }, s08: { zoom: 1.3 },
+  s09: { zoom: 1.5, y: .8 }, s10: { zoom: 1.74, at: [.735, .855] }, s11: { zoom: beat(1.92, 1.6, 1.6), sy: .06 },
+  s12: { zoom: 1.58, sy: .32, y: .79, lines: ['THE ELLIOTT GROUP', 'SINCE 2011'] },
 };
 const SIZE = { line: 66, quote: 62, hero: 190 }, val = (v, t, d) => typeof v === 'function' ? v(t) : v ?? d;
 /** Patches the shot's camera so every projection update (the shot's own mirrors included) uses the vertical lens. */
